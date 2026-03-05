@@ -1,0 +1,12 @@
+| Scenario            | Class      | Method      | Data Input                                    | Expected Result                         | Actual Result | Status |
+| ------------------- | ---------- | ----------- | --------------------------------------------- | --------------------------------------- | ------------- | ------ |
+| Tampil daftar mapel | Output     | tampilMapel | Run program                                   | 5 mapel + KKM tampil                    | -             | -      |
+| Input siswa valid   | Input      | inputSiswa  | Nama: Budi, NIS: 123, Kelas: XI, Sekolah: SMK | Data tersimpan & tampil di rapor        | -             | -      |
+| Nama ada angka      | Validation | inputSiswa  | Nama: Budi1                                   | Ditolak, muncul pesan error             | -             | -      |
+| NIS bukan angka     | Validation | inputSiswa  | NIS: abc                                      | Ditolak, muncul pesan “nis harus angka” | -             | -      |
+| Nilai bukan angka   | Validation | inputNilai  | Nilai: xx                                     | Ditolak, muncul “harus angka”           | -             | -      |
+| Nilai < 0           | Validation | inputNilai  | -1                                            | Ditolak, muncul “0-100”                 | -             | -      |
+| Nilai > 100         | Validation | inputNilai  | 101                                           | Ditolak, muncul “0-100”                 | -             | -      |
+| Status lulus        | Logic      | main loop   | Nilai 76 utk KKM 76                           | Status “LULUS”                          | -             | -      |
+| Status tidak lulus  | Logic      | main loop   | Nilai 75 utk KKM 76                           | Status “TIDAK LULUS”                    | -             | -      |
+| Cetak file rapor    | File       | cetakFile   | Pilih y, NIS: 123                             | File rapor123.txt tersimpan             | -             | -      |
