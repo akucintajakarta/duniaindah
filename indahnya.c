@@ -1,190 +1,267 @@
-#include <stdio.h>    //buat input/output printf, scanf, fopen, fprintf, dll
-#include <string.h>   //buat urusan string strcspn, sprintf
-#include <ctype.h>    //buat cek karakter isdigit, tolower
-#include <stdlib.h>   //uat konversi atoi
+#include <stdio.h>   // library input output (printf, scanf, fopen)
+#include <stdlib.h>  // library system("cls")
 
+// ===== STRUCT =====
 
-//ini struct buat data mapel
+// Struct untuk menyimpan data siswa (gabungan beberapa tipe data)
 typedef struct {
-    char nama[30];   //array char (string) buat nama mapel
-    int kkm;         //int (bilangan bulat) buat kkm mapel
-} Mapel;
-
-//ini struct buat data siswa
-typedef struct {
-    char nama[100];     //string (char array)
-    char nisn[100];     //string juga, sengaja char biar gampang validasi "angka semua"
-    char kelas[100];    //string
-    char sekolah[100];  //string
-    int nilai[5];       //array int buat 5 nilai mapel
+    char nama[30];    // menyimpan nama siswa (string)
+    int nis;          // menyimpan NIS (integer)
+    char kelas[20];   // menyimpan kelas
+    char sekolah[30]; // menyimpan nama sekolah
 } Siswa;
 
+// Struct untuk menyimpan data nilai per mata pelajaran
+typedef struct {
+    char nama[30];  // nama mata pelajaran
+    int kkm;        // nilai KKM
+    int nilai;      // nilai siswa
+} datanilai;
 
-//procedure
-void cut(char s[]) {
-    s[strcspn(s, "\n")] = 0;   //hapus enter dari fgets (ganti '\n' jadi '\0')
-}
 
-//function
-//dipakai buat validasi input biar harus angka semua
-int angka(char s[]) {
-    if (s[0] == 0) return 0;           //kalau kosong, anggap bukan angka
-    for (int i = 0; s[i]; i++)         //loop tiap karakter
-        if (!isdigit((unsigned char)s[i])) return 0; // kalau ada bukan angka gagal
-    return 1;                          //kalau lolos semua sukses
-}
+// ===== FUNCTION DECLARATION =====
+// Declaration agar fungsi bisa dipanggil sebelum didefinisikan
 
-//procedure
-void teks(char *p, char out[], int n) {
-    printf("%s", p);        //tampilkan teks
-    fgets(out, n, stdin);   //ambil input
-    cut(out);               //buang '\n'
-}
+void tampilMapel(datanilai mapel[]); // procedure (tidak return nilai)
+void inputSiswa(Siswa *s);           // procedure pakai pointer
+void inputNilai(datanilai mapel[]);
+float hitungRata(datanilai mapel[]); // function return float
+char predikat(float rata);           // function return char
+void cetakFile(Siswa s, datanilai mapel[], float rata, char huruf);
 
-//function
-int inputNilai(char *mapel) {
-    char b[30];  //buffer input (string)
-    int x;       //hasil konversi ke int
 
-    while (1) {  //while di sini buat "ulang sampai input bener"
-        printf("Masukkan nilai %s (0-100): ", mapel);
-        fgets(b, sizeof(b), stdin);
-        cut(b);
-
-        if (!angka(b)) {              //validasi: harus angka
-            printf("Harus angka!\n");
-            continue;
-        }
-
-        x = atoi(b);                  //ubah string ke int
-        if (x < 0 || x > 100) {       //validasi range
-            printf("Harus 0-100!\n");
-            continue;
-        }
-        return x;                     //kalau valid, keluar function bawa nilai x
-    }
-}
-
+// ===== MAIN =====
+// Program mulai dari sini
 int main() {
-    //array struct untuk 5 mapel
-    Mapel m[5] = {
-        {"Web",76},
-        {"Mobile",76},
-        {"Basis Data",76},
-        {"PBO",76},
-        {"Kewirausahaan",79}
+
+    Siswa siswa;   // membuat variabel siswa dari struct Siswa
+    char ulang;    // untuk menyimpan pilihan Y/N
+
+    // Array struct karena jumlah mapel sudah diketahui (5)
+    datanilai mapel[5] = {
+        {"Pemrograman Web",76,0},
+        {"Pemrograman Mobile",76,0},
+        {"Basis Data",76,0},
+        {"PBO",76,0},
+        {"Kewirausahaan",79,0}
     };
 
-    //variabel struct siswa
-    Siswa s;
+    tampilMapel(mapel);      // menampilkan daftar mapel
+    inputSiswa(&siswa);      // input data siswa (pakai pointer supaya data asli berubah)
 
-    //tabel kkm
-    printf("========================================\n");
-    printf("DAFTAR NILAI PELAJARAN DAN KKM\n");
-    printf("========================================\n");
-    printf("| No | Mapel              | KKM |\n");
-    printf("========================================\n");
+    // do-while agar program minimal berjalan 1 kali
+    do {
 
-    //loop for untuk ngulang tampilan 5 mapel
-    for (int i = 0; i < 5; i++)
-        printf("| %-2d | %-18s | %-3d |\n", i + 1, m[i].nama, m[i].kkm);
+        inputNilai(mapel);   // input nilai semua mapel
 
-    printf("========================================\n\n");
+        float rata = hitungRata(mapel); // hitung rata-rata (function return float)
+        char huruf = predikat(rata);    // menentukan predikat (function return char)
 
-    //input identitas
-    teks("Masukkan Nama    : ", s.nama, 100);
+        system("cls");  // membersihkan layar
 
-    //while dan validasi nisn harus angka semua
-    while (1) {
-        teks("Masukkan NISN    : ", s.nisn, 100);
-        if (angka(s.nisn)) break;     // kalau valid, keluar loop
-        printf("NISN harus angka!\n");
+        printf("\n====================================================\n");
+        printf("              RAPOR SMK NEGERI 1 DENPASAR\n");
+        printf("====================================================\n");
+
+        printf("Nama Siswa : %s\n", siswa.nama);
+        printf("NIS        : %d\n", siswa.nis);
+        printf("Kelas      : %s\n", siswa.kelas);
+        printf("Sekolah    : %s\n", siswa.sekolah);
+
+        printf("----------------------------------------------------\n");
+        printf("No  Nama Mapel           KKM  Nilai  Status\n");
+        printf("----------------------------------------------------\n");
+
+        // for loop karena jumlah mapel sudah pasti 5
+        for(int i=0;i<5;i++){
+            printf("%-3d %-20s %-4d %-6d ",
+                   i+1,
+                   mapel[i].nama,
+                   mapel[i].kkm,
+                   mapel[i].nilai);
+
+            // percabangan untuk menentukan lulus atau tidak
+            if(mapel[i].nilai >= mapel[i].kkm)
+                printf("LULUS\n");
+            else
+                printf("TIDAK LULUS\n");
+        }
+
+        printf("----------------------------------------------------\n");
+        printf("Rata-rata Nilai : %.2f\n", rata); // %.2f untuk 2 angka desimal
+        printf("Predikat        : %c\n", huruf);
+        printf("====================================================\n");
+
+        // validasi input Y/N menggunakan do-while
+        do{
+            printf("\nApakah data sudah benar?\n");
+            printf("Tekan Y untuk cetak rapor\n");
+            printf("Tekan N untuk input ulang nilai\n");
+            printf("Pilihan Anda: ");
+            scanf(" %c", &ulang);
+
+            if(ulang!='Y' && ulang!='y' && ulang!='N' && ulang!='n'){
+                printf("Input salah! Harus Y atau N.\n"); // validasi agar hanya Y/N
+            }
+
+        }while(ulang!='Y' && ulang!='y' && ulang!='N' && ulang!='n');
+
+        // jika user pilih Y maka simpan ke file
+        if(ulang=='Y' || ulang=='y'){
+            cetakFile(siswa, mapel, rata, huruf); // memanggil procedure cetak file
+            printf("\nRapor berhasil disimpan!\n");
+        }
+
+    }while(ulang!='Y' && ulang!='y'); // ulang jika belum pilih Y
+
+    printf("\nProgram selesai. Terima kasih!\n");
+    return 0; // mengakhiri program
+}
+
+
+// ===== TAMPIL MAPEL =====
+void tampilMapel(datanilai mapel[]){
+    printf("\n====================================================\n");
+    printf("           DAFTAR MATA PELAJARAN DAN KKM\n");
+    printf("====================================================\n");
+    printf("No  Mata Pelajaran         KKM\n");
+    printf("----------------------------------------------------\n");
+
+    // for loop karena jumlah mapel sudah diketahui (5)
+    for(int i=0;i<5;i++){
+        printf("%-3d %-20s %-3d\n",
+               i+1, mapel[i].nama, mapel[i].kkm);
     }
 
-    teks("Masukkan Kelas   : ", s.kelas, 100);
-    teks("Masukkan Sekolah : ", s.sekolah, 100);
+    printf("====================================================\n");
+}
 
 
-    char j;
-    int ulang = 1;
+// ===== INPUT SISWA =====
+void inputSiswa(Siswa *s){  // pointer supaya perubahan langsung ke variabel asli
 
-    do {
-        //input nilai 5 mapel (for loop)
-        for (int i = 0; i < 5; i++)
-            s.nilai[i] = inputNilai(m[i].nama);
+    int cek;  // variabel untuk validasi
 
-        //hitung rata2 dan predikat
-        int total = 0;                         //int buat total nilai
-        for (int i = 0; i < 5; i++) total += s.nilai[i];
+    printf("\n=== INPUT IDENTITAS SISWA ===\n");
 
-        float rata = (float)total / 5;       //float = desimal
+    // validasi nama tidak boleh ada angka
+    do{
+        printf("Nama Siswa : ");
+        scanf(" %[^\n]", s->nama);
 
-        char pred;                              //char buat predikat A/B/C/D
-        if (rata >= 86) pred = 'A';
-        else if (rata >= 80) pred = 'B';
-        else if (rata >= 76) pred = 'C';
-        else pred = 'D';
-
-        //tampil rapor di layar
-        printf("\n=========== RAPOR ===========\n");
-        printf("Nama    : %s\n", s.nama);
-        printf("NISN    : %s\n", s.nisn);
-        printf("Kelas   : %s\n", s.kelas);
-        printf("Sekolah : %s\n", s.sekolah);
-        printf("--------------------------------\n");
-
-        //for loop buat nampilin nilai per mapel
-        for (int i = 0; i < 5; i++) {
-            char *st = (s.nilai[i] >= m[i].kkm) ? "LULUS" : "TIDAK LULUS";
-            printf("%-18s : %d (%s)\n", m[i].nama, s.nilai[i], st);
-        }
-
-        printf("--------------------------------\n");
-        printf("Rata-rata : %.2f\n", rata);
-        printf("Predikat  : %c\n", pred);
-
-        //konfirmasi simpan
-        printf("\nSimpan raport? (y/n): ");
-        scanf(" %c", &j);
-        getchar(); // buang newline sisa scanf
-
-        if (tolower((unsigned char)j) == 'y') {
-            //simpan file
-            char file[150];
-            sprintf(file, "raport_%s.txt", s.nisn);
-
-            FILE *fp = fopen(file, "w");
-            if (fp == NULL) {
-                printf("Gagal menyimpan file!\n");
-                ulang = 0;  //stop loop kalau gagal simpan
-            } else {
-                fprintf(fp, "=========== RAPOR ===========\n");
-                fprintf(fp, "Nama    : %s\n", s.nama);
-                fprintf(fp, "NISN    : %s\n", s.nisn);
-                fprintf(fp, "Kelas   : %s\n", s.kelas);
-                fprintf(fp, "Sekolah : %s\n", s.sekolah);
-                fprintf(fp, "--------------------------------\n");
-
-                for (int i = 0; i < 5; i++) {
-                    char *st = (s.nilai[i] >= m[i].kkm) ? "LULUS" : "TIDAK LULUS";
-                    fprintf(fp, "%-18s : %d (%s)\n", m[i].nama, s.nilai[i], st);
-                }
-
-                fprintf(fp, "--------------------------------\n");
-                fprintf(fp, "Rata-rata : %.2f\n", rata);
-                fprintf(fp, "Predikat  : %c\n", pred);
-
-                fclose(fp);
-
-                printf("\nRaport berhasil disimpan di file: %s\n", file);
-                ulang = 0;  //kalau udah simpan sukses, stop loop
+        cek = 0;
+        for(int i=0; s->nama[i]; i++){ // cek tiap karakter
+            if(s->nama[i] >= '0' && s->nama[i] <= '9'){
+                cek = 1;
+                break;
             }
-        } else {
-            printf("\nUlang input nilai...\n\n");
-            ulang = 1;      //kalau jawab n, loop jalan lagi
         }
 
-    } while (ulang == 1);   //loop untuk mengulang
-    printf("Program selesai.\n");
-    return 0;
+        if(cek)
+            printf("Nama tidak boleh mengandung angka!\n");
+
+    }while(cek);
+
+    // validasi NIS harus angka
+    do{
+        printf("NIS        : ");
+        if(scanf("%d", &s->nis) != 1){
+            printf("NIS harus angka!\n");
+            fflush(stdin);
+            cek = 1;
+        } else cek = 0;
+    }while(cek);
+
+    printf("Kelas      : ");
+    scanf(" %[^\n]", s->kelas);
+
+    printf("Sekolah    : ");
+    scanf(" %[^\n]", s->sekolah);
+}
+
+
+// ===== INPUT NILAI =====
+void inputNilai(datanilai mapel[]){
+
+    printf("\n=== INPUT NILAI MATA PELAJARAN ===\n");
+
+    // for loop karena jumlah mapel 5
+    for(int i=0;i<5;i++){
+
+        // while(1) untuk validasi sampai input benar
+        while(1){
+            printf("Nilai %s : ", mapel[i].nama);
+
+            if(scanf("%d", &mapel[i].nilai) != 1){
+                printf("Input salah! Harus angka!\n");
+                fflush(stdin);
+            }
+            else if(mapel[i].nilai < 0 || mapel[i].nilai > 100){
+                printf("Nilai harus antara 0 - 100!\n");
+            }
+            else{
+                break; // keluar jika valid
+            }
+        }
+    }
+}
+
+
+// ===== HITUNG RATA =====
+float hitungRata(datanilai mapel[]){
+
+    int total = 0;
+
+    // for loop untuk menjumlahkan semua nilai
+    for(int i=0;i<5;i++){
+        total += mapel[i].nilai;
+    }
+
+    return total / 5.0; // dibagi 5.0 agar hasil float
+}
+
+
+// ===== PREDIKAT =====
+char predikat(float rata){
+
+    if(rata >= 86) return 'A';
+    else if(rata >= 80) return 'B';
+    else if(rata >= 76) return 'C';
+    else return 'D';
+}
+
+
+// ===== CETAK FILE =====
+void cetakFile(Siswa s, datanilai mapel[], float rata, char huruf){
+
+    char filename[30];
+
+    sprintf(filename,"rapor%d.txt", s.nis); // membuat nama file berdasarkan NIS
+
+    FILE *fp = fopen(filename,"w"); // membuka file mode write
+
+    if(fp == NULL){
+        printf("File gagal dibuat!\n");
+        return;
+    }
+
+    // for loop untuk menulis semua mapel ke file
+    for(int i=0;i<5;i++){
+
+        fprintf(fp,"%-3d %-20s %-4d %-6d ",
+                i+1,
+                mapel[i].nama,
+                mapel[i].kkm,
+                mapel[i].nilai);
+
+        if(mapel[i].nilai >= mapel[i].kkm)
+            fprintf(fp,"LULUS\n");
+        else
+            fprintf(fp,"TIDAK LULUS\n");
+    }
+
+    fprintf(fp,"Rata-rata Nilai : %.2f\n", rata);
+    fprintf(fp,"Predikat        : %c\n", huruf);
+
+    fclose(fp); // menutup file
 }
